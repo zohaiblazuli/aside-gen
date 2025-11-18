@@ -1,0 +1,126 @@
+# ASIDE-Gen Configuration File - GPT-2 Medium
+# Regeneron ISEF 2026 Project
+# Optimized for fast proof-of-concept training
+
+# Model Configuration
+model:
+  name: "gpt2-medium"  # 345M parameters
+  hidden_size: 1024  # GPT-2 Medium hidden dimension
+  num_attention_heads: 16
+  num_hidden_layers: 24
+  max_sequence_length: 1024
+
+# ASIDE-Specific Parameters
+aside:
+  rotation_matrix_path: "data/rotation_matrix/aside_rotation_1024.pt"  # 1024x1024 for GPT-2
+  use_rotation: true
+  taint_threshold: 0.6  # Threshold for generative taint tracking
+  rotation_seed: 42  # For reproducible rotation matrix generation
+
+# ASIDE-Gen Generative Taint Tracking
+aside_gen:
+  enable_taint_tracking: true
+  taint_threshold: 0.6  # τ threshold for marking tokens as tainted
+  use_last_layer_only: true  # Use only final layer attention (faster)
+  attention_aggregation: "mean"  # mean, max, or weighted
+  min_taint_tokens: 1  # Minimum Type 1 tokens needed for taint tracking
+
+  # Generation parameters
+  temperature: 1.0
+  top_p: 0.9
+  top_k: null  # null = disabled
+  max_new_tokens: 100
+
+  # Analysis and debugging
+  log_attention_patterns: true
+  return_attention_weights: true
+
+  # Preset configurations
+  # Available presets: "strict" (τ=0.8), "balanced" (τ=0.6), "conservative" (τ=0.4)
+  preset: "balanced"
+
+# Dataset Configuration
+dataset:
+  name: "yahma/alpaca-cleaned"
+  train_size: 46000
+  val_size: 3000
+  test_size: 3000
+  max_length: 512  # Maximum sequence length for training
+  preprocessing:
+    instruction_token_type: 0  # Type 0 for system prompts
+    data_token_type: 1  # Type 1 for user inputs
+
+# QLoRA Configuration (for RTX 3060 12GB)
+qlora:
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_quant_type: "nf4"  # NormalFloat4
+  bnb_4bit_use_double_quant: true
+  lora_r: 16  # LoRA rank
+  lora_alpha: 32  # LoRA alpha (scaling factor)
+  lora_dropout: 0.05
+  target_modules:
+    - "c_attn"  # GPT-2 uses different names than Mistral
+    - "c_proj"
+    - "c_fc"
+
+# Training Configuration - OPTIMIZED FOR GPT-2
+training:
+  output_dir: "experiments/checkpoints/aside_gpt2"
+  num_epochs: 3
+  per_device_train_batch_size: 4  # Larger batch for smaller model
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4  # Effective batch size = 16
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.001
+  max_grad_norm: 1.0
+  logging_steps: 10
+  eval_steps: 100
+  save_steps: 500
+  save_total_limit: 3
+  fp16: true
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"  # Memory-efficient optimizer
+
+# Taint Consistency Loss
+loss:
+  taint_consistency_weight: 0.1  # Weight for taint consistency loss
+  use_taint_loss: true
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "perplexity"
+    - "linear_probe_accuracy"
+    - "attack_success_rate"
+  linear_probe_layers: [0, 6, 12, 18, 23]  # Adjusted for 24 layers
+
+# Security Testing
+security:
+  injection_prompts_path: "data/injection_prompts.json"
+  test_chained_exploits: true
+  rag_poisoning_tests: true
+
+# Paths
+paths:
+  data_dir: "data"
+  models_dir: "models"
+  experiments_dir: "experiments"
+  logs_dir: "experiments/logs"
+  results_dir: "experiments/results"
+
+# Random Seeds (for reproducibility)
+seed: 42
+deterministic: true
+
+# Hardware
+device: "cuda"  # Will auto-detect GPU
+mixed_precision: "fp16"
+
+# Logging
+logging:
+  use_tensorboard: true
+  use_wandb: false  # Set to true if using Weights & Biases
+  log_level: "INFO"

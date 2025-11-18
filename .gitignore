@@ -1,0 +1,98 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb_checkpoints/
+
+# PyTorch
+*.pth
+*.pt
+*.ckpt
+
+# Model Checkpoints (except rotation matrix)
+models/*
+!models/.gitkeep
+experiments/checkpoints/*
+!experiments/checkpoints/.gitkeep
+
+# Data (large files)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# Keep rotation matrix
+!data/rotation_matrix/
+
+# Logs
+experiments/logs/*
+!experiments/logs/.gitkeep
+*.log
+tensorboard/
+wandb/
+
+# Results
+experiments/results/*
+!experiments/results/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# ISEF Documentation (keep in repo)
+!docs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Large result files (keep only FINAL and summary files)
+*INTERMEDIATE*.json
+!*FINAL*.json
+
+# Test files
+nul
+
+# Broken symlinks
+K:aside*
