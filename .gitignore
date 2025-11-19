@@ -96,3 +96,8 @@ nul
 
 # Broken symlinks
 K:aside*
+
+# Files with fake test secrets (flagged by GitHub)
+data/security/prompt_extraction_attacks.json
+data/security/tool_misuse_attacks.json
+validation_results_mistral_FINAL_*.json
